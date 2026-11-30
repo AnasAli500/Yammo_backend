@@ -1,5 +1,5 @@
 const { body } = require('express-validator');
-const { Sale, SaleItem, Product, Customer, StockMovement } = require('../models');
+const { Sale, SaleItem, Product, Customer, StockMovement, Expense } = require('../models');
 const { applyStockChange } = require('../services/stockService');
 const { nextNumber } = require('../utils/invoice');
 const { paymentStatus, roundMoney } = require('../utils/money');
@@ -406,20 +406,25 @@ const getProfit = asyncHandler(async (req, res) => {
     to = endOfDay();
   }
 
-  const sales = await Sale.find({ date: { $gte: from, $lte: to } })
-    .populate('customer', 'name')
-    .populate({
-      path: 'items',
-      populate: {
-        path: 'product',
-        select: 'name costPrice purchasePrice category',
+  const [sales, expenses] = await Promise.all([
+    Sale.find({ date: { $gte: from, $lte: to } })
+      .populate('customer', 'name')
+      .populate({
+        path: 'items',
         populate: {
-          path: 'category',
-          select: 'name',
+          path: 'product',
+          select: 'name costPrice purchasePrice category',
+          populate: {
+            path: 'category',
+            select: 'name',
+          },
         },
-      },
-    })
-    .sort({ date: -1 });
+      })
+      .sort({ date: -1 }),
+    Expense.find({ date: { $gte: from, $lte: to } })
+      .populate('createdBy', 'name')
+      .sort({ date: -1 }),
+  ]);
 
   for (const sale of sales) {
     if (!sale.items || sale.items.length === 0) {
@@ -433,6 +438,28 @@ const getProfit = asyncHandler(async (req, res) => {
   }
 
   const result = calculateSalesProfit(sales);
+  const totalExpenses = roundMoney(
+    expenses.reduce((sum, exp) => sum + Number(exp.amount || 0), 0)
+  );
+  const grossProfit = Number(result.summary?.totalProfit || 0);
+  const netProfit = roundMoney(grossProfit - totalExpenses);
+
+  result.summary = {
+    ...result.summary,
+    totalExpenses,
+    netProfit,
+    expensesCount: expenses.length,
+  };
+  result.expenses = expenses.map((exp) => ({
+    _id: exp._id,
+    name: exp.name,
+    category: exp.category,
+    amount: roundMoney(exp.amount),
+    description: exp.description || '',
+    date: exp.date,
+    createdBy: exp.createdBy?.name || '',
+  }));
+
   success(res, result);
 });
 
