@@ -39,7 +39,7 @@ const getCustomer = asyncHandler(async (req, res) => {
   if (!customer) throw new AppError('Customer not found.', 404);
 
   const [sales, payments] = await Promise.all([
-    Sale.find({ customer: customer._id }).populate('items').sort({ date: -1 }),
+    Sale.find({ customer: customer._id }).populate('items').populate('createdBy', 'name').sort({ date: -1 }),
     CustomerPayment.find({ customer: customer._id }).populate('createdBy', 'name').sort({ date: -1 }),
   ]);
 
