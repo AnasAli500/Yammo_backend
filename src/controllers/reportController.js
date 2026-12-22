@@ -55,7 +55,14 @@ async function buildReport(from, to) {
 
   const grossProfit = roundMoney(
     saleItems.reduce((sum, item) => {
-      const lineGross = (item.sellingPrice - item.purchasePrice) * item.quantity - item.discount;
+      const rawCost =
+        item.costPrice !== undefined && item.costPrice !== null
+          ? item.costPrice
+          : item.purchasePrice;
+      if (rawCost === undefined || rawCost === null) {
+        return sum;
+      }
+      const lineGross = (item.sellingPrice - Number(rawCost)) * item.quantity - (item.discount || 0);
       return sum + lineGross;
     }, 0) - discounts
   );

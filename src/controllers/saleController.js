@@ -50,23 +50,87 @@ const getSale = asyncHandler(async (req, res) => {
   success(res, { sale });
 });
 
-const createSale = asyncHandler(async (req, res) => {
-  const { customer: customerId, items, discount = 0, paid, notes } = req.body;
-  if (!items || !Array.isArray(items) || items.length === 0) {
-    throw new AppError('At least one product is required.', 400);
-  }
-
-  const customer = await Customer.findById(customerId);
-  if (!customer) throw new AppError('Customer not found.', 404);
-
+async function prepareSaleItems(items) {
   let subtotal = 0;
   const prepared = [];
+  const customItems = [];
 
   for (const item of items) {
-    if (!item.product) {
+    const isCustom = Boolean(item.isCustom);
+
+    if (isCustom) {
+      const productName = String(item.productName ?? item.name ?? '').trim();
+      if (!productName) {
+        throw new AppError('Custom product name is required.', 400);
+      }
+
+      const rawPrice = item.sellingPrice;
+      if (rawPrice === undefined || rawPrice === null || rawPrice === '') {
+        throw new AppError(`Selling price is required for custom product "${productName}".`, 400);
+      }
+      const sellingPrice = Number(rawPrice);
+      if (!Number.isFinite(sellingPrice) || sellingPrice < 0) {
+        throw new AppError(`Selling price must be a non-negative number for custom product "${productName}".`, 400);
+      }
+
+      const rawQty = item.quantity;
+      if (rawQty === undefined || rawQty === null || rawQty === '') {
+        throw new AppError(`Quantity is required for custom product "${productName}".`, 400);
+      }
+      const qty = Number(rawQty);
+      if (!Number.isFinite(qty) || qty < 1) {
+        throw new AppError(`Quantity must be at least 1 for custom product "${productName}".`, 400);
+      }
+
+      let costPrice = null;
+      if (item.costPrice !== undefined && item.costPrice !== null && item.costPrice !== '') {
+        const parsedCost = Number(item.costPrice);
+        if (!Number.isFinite(parsedCost) || parsedCost < 0) {
+          throw new AppError(`Cost price cannot be negative for custom product "${productName}".`, 400);
+        }
+        costPrice = roundMoney(parsedCost);
+      }
+
+      const lineDiscount = Number(item.discount || 0);
+      if (!Number.isFinite(lineDiscount) || lineDiscount < 0) {
+        throw new AppError(`Line discount cannot be negative for custom product "${productName}".`, 400);
+      }
+
+      const roundedSellingPrice = roundMoney(sellingPrice);
+      const roundedDiscount = roundMoney(lineDiscount);
+      const lineTotal = roundMoney(Math.max(roundedSellingPrice * qty - roundedDiscount, 0));
+      subtotal += lineTotal;
+
+      prepared.push({
+        isCustom: true,
+        product: null,
+        productName,
+        sku: '',
+        quantity: qty,
+        sellingPrice: roundedSellingPrice,
+        costPrice,
+        purchasePrice: costPrice,
+        discount: roundedDiscount,
+        lineTotal,
+      });
+
+      customItems.push({
+        productName,
+        sellingPrice: roundedSellingPrice,
+        quantity: qty,
+        costPrice,
+        discount: roundedDiscount,
+        lineTotal,
+        isCustom: true,
+      });
+      continue;
+    }
+
+    const productId = item.product || item.productId;
+    if (!productId) {
       throw new AppError('Product selection is required for all items.', 400);
     }
-    const product = await Product.findById(item.product);
+    const product = await Product.findById(productId);
     if (!product || product.isDeleted || product.status !== 'active') {
       throw new AppError('One of the selected products is unavailable.', 400);
     }
@@ -92,6 +156,7 @@ const createSale = asyncHandler(async (req, res) => {
     const lineTotal = roundMoney(Math.max(sellingPrice * qty - lineDiscount, 0));
     subtotal += lineTotal;
     prepared.push({
+      isCustom: false,
       product,
       quantity: qty,
       sellingPrice,
@@ -103,6 +168,20 @@ const createSale = asyncHandler(async (req, res) => {
       sku: product.sku,
     });
   }
+
+  return { subtotal, prepared, customItems };
+}
+
+const createSale = asyncHandler(async (req, res) => {
+  const { customer: customerId, items, discount = 0, paid, notes } = req.body;
+  if (!items || !Array.isArray(items) || items.length === 0) {
+    throw new AppError('At least one product is required.', 400);
+  }
+
+  const customer = await Customer.findById(customerId);
+  if (!customer) throw new AppError('Customer not found.', 404);
+
+  const { subtotal, prepared, customItems } = await prepareSaleItems(items);
 
   const orderDiscount = roundMoney(Math.max(Number(discount) || 0, 0));
   const total = roundMoney(Math.max(subtotal - orderDiscount, 0));
@@ -135,13 +214,15 @@ const createSale = asyncHandler(async (req, res) => {
     createdBy: req.user._id,
     date: req.body.date ? new Date(req.body.date) : new Date(),
     items: [],
+    customItems,
   });
 
   const createdItems = [];
   for (const row of prepared) {
     const saleItem = await SaleItem.create({
       sale: sale._id,
-      product: row.product._id,
+      product: row.isCustom ? null : row.product._id,
+      isCustom: row.isCustom,
       productName: row.productName,
       sku: row.sku,
       quantity: row.quantity,
@@ -152,16 +233,19 @@ const createSale = asyncHandler(async (req, res) => {
       lineTotal: row.lineTotal,
     });
     createdItems.push(saleItem._id);
-    await applyStockChange({
-      productId: row.product._id,
-      quantity: row.quantity,
-      type: 'out',
-      reason: 'sale',
-      referenceType: 'sale',
-      referenceId: sale._id,
-      referenceNumber: invoiceNumber,
-      createdBy: req.user._id,
-    });
+
+    if (!row.isCustom && row.product) {
+      await applyStockChange({
+        productId: row.product._id,
+        quantity: row.quantity,
+        type: 'out',
+        reason: 'sale',
+        referenceType: 'sale',
+        referenceId: sale._id,
+        referenceNumber: invoiceNumber,
+        createdBy: req.user._id,
+      });
+    }
   }
 
   sale.items = createdItems;
@@ -201,9 +285,10 @@ const updateSale = asyncHandler(async (req, res) => {
     await oldCustomer.save();
   }
 
-  // 2. Reverse old stock and delete old items
+  // 2. Reverse old stock (registered items only) and delete old items
   const oldItems = await SaleItem.find({ sale: sale._id });
   for (const oldItem of oldItems) {
+    if (oldItem.isCustom || !oldItem.product) continue;
     try {
       await applyStockChange({
         productId: oldItem.product,
@@ -222,50 +307,7 @@ const updateSale = asyncHandler(async (req, res) => {
   await SaleItem.deleteMany({ sale: sale._id });
 
   // 3. Build new items
-  let subtotal = 0;
-  const prepared = [];
-
-  for (const item of items) {
-    if (!item.product) {
-      throw new AppError('Product selection is required for all items.', 400);
-    }
-    const product = await Product.findById(item.product);
-    if (!product || product.isDeleted || product.status !== 'active') {
-      throw new AppError('One of the products is unavailable.', 400);
-    }
-    const qty = Number(item.quantity);
-    if (isNaN(qty) || qty <= 0) {
-      throw new AppError('Quantity must be greater than 0 for all items.', 400);
-    }
-    if (product.currentStock <= 0) {
-      throw new AppError(`Cannot sell "${product.name}". Product is out of stock.`, 400);
-    }
-    if (product.currentStock < qty) {
-      throw new AppError(`Insufficient stock for "${product.name}". Available: ${product.currentStock}, requested: ${qty}.`, 400);
-    }
-    const sellingPrice = Number(item.sellingPrice ?? product.sellingPrice);
-    if (isNaN(sellingPrice) || sellingPrice < 0) {
-      throw new AppError('Price cannot be negative.', 400);
-    }
-    const lineDiscount = Number(item.discount || 0);
-    if (isNaN(lineDiscount) || lineDiscount < 0) {
-      throw new AppError('Line discount cannot be negative.', 400);
-    }
-    const costPrice = Number(product.costPrice ?? product.purchasePrice ?? 0);
-    const lineTotal = roundMoney(Math.max(sellingPrice * qty - lineDiscount, 0));
-    subtotal += lineTotal;
-    prepared.push({
-      product,
-      quantity: qty,
-      sellingPrice,
-      costPrice,
-      purchasePrice: costPrice,
-      discount: lineDiscount,
-      lineTotal,
-      productName: product.name,
-      sku: product.sku,
-    });
-  }
+  const { subtotal, prepared, customItems } = await prepareSaleItems(items);
 
   const orderDiscount = roundMoney(Math.max(Number(discount) || 0, 0));
   const total = roundMoney(Math.max(subtotal - orderDiscount, 0));
@@ -284,12 +326,13 @@ const updateSale = asyncHandler(async (req, res) => {
   const paidAmount = roundMoney(rawPaid);
   const debt = roundMoney(total - paidAmount);
 
-  // 4. Create new sale items & apply stock
+  // 4. Create new sale items & apply stock (registered items only)
   const newItemIds = [];
   for (const row of prepared) {
     const saleItem = await SaleItem.create({
       sale: sale._id,
-      product: row.product._id,
+      product: row.isCustom ? null : row.product._id,
+      isCustom: row.isCustom,
       productName: row.productName,
       sku: row.sku,
       quantity: row.quantity,
@@ -300,16 +343,19 @@ const updateSale = asyncHandler(async (req, res) => {
       lineTotal: row.lineTotal,
     });
     newItemIds.push(saleItem._id);
-    await applyStockChange({
-      productId: row.product._id,
-      quantity: row.quantity,
-      type: 'out',
-      reason: 'sale',
-      referenceType: 'sale',
-      referenceId: sale._id,
-      referenceNumber: sale.invoiceNumber,
-      createdBy: req.user._id,
-    });
+
+    if (!row.isCustom && row.product) {
+      await applyStockChange({
+        productId: row.product._id,
+        quantity: row.quantity,
+        type: 'out',
+        reason: 'sale',
+        referenceType: 'sale',
+        referenceId: sale._id,
+        referenceNumber: sale.invoiceNumber,
+        createdBy: req.user._id,
+      });
+    }
   }
 
   // 5. Update sale document
@@ -322,6 +368,7 @@ const updateSale = asyncHandler(async (req, res) => {
   sale.paymentStatus = paymentStatus(paidAmount, total);
   sale.notes = notes || '';
   sale.items = newItemIds;
+  sale.customItems = customItems;
   if (req.body.date) sale.date = new Date(req.body.date);
   await sale.save();
 
@@ -343,9 +390,10 @@ const deleteSale = asyncHandler(async (req, res) => {
   const sale = await Sale.findById(req.params.id);
   if (!sale) throw new AppError('Sale not found.', 404);
 
-  // 1. Reverse stock
+  // 1. Reverse stock (registered items only)
   const saleItems = await SaleItem.find({ sale: sale._id });
   for (const item of saleItems) {
+    if (item.isCustom || !item.product) continue;
     try {
       await applyStockChange({
         productId: item.product,

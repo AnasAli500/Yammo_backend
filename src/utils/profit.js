@@ -20,23 +20,26 @@ function calculateSaleProfit(sale) {
   let totalCostSum = 0;
 
   const items = rawItems.map((item) => {
+    const isCustom = Boolean(item.isCustom);
     const qty = Number(item.quantity ?? item.qty ?? 0);
     const sellingPrice = Number(item.sellingPrice ?? 0);
 
     // Fall back to product's current costPrice / purchasePrice if costPrice was not snapshotted
-    const costPrice = Number(
+    const rawCost =
       item.costPrice !== undefined && item.costPrice !== null
         ? item.costPrice
         : (item.purchasePrice !== undefined && item.purchasePrice !== null
             ? item.purchasePrice
-            : (item.product?.costPrice ?? item.product?.purchasePrice ?? 0))
-    );
+            : (item.product?.costPrice ?? item.product?.purchasePrice));
+
+    const hasCostPrice = rawCost !== undefined && rawCost !== null && !Number.isNaN(Number(rawCost));
+    const costPrice = hasCostPrice ? Number(rawCost) : 0;
 
     const lineDiscount = Number(item.discount ?? item.lineDiscount ?? 0);
 
     const lineRevenue = roundMoney(sellingPrice * qty - lineDiscount);
-    const lineCost = roundMoney(costPrice * qty);
-    const lineProfit = roundMoney((sellingPrice - costPrice) * qty - lineDiscount);
+    const lineCost = hasCostPrice ? roundMoney(costPrice * qty) : 0;
+    const lineProfit = hasCostPrice ? roundMoney((sellingPrice - costPrice) * qty - lineDiscount) : 0;
 
     lineProfitsSum += lineProfit;
     lineRevenuesSum += (sellingPrice * qty - lineDiscount);
@@ -45,6 +48,8 @@ function calculateSaleProfit(sale) {
     let categoryName = 'Uncategorized';
     if (item.categoryName) {
       categoryName = item.categoryName;
+    } else if (isCustom) {
+      categoryName = 'Custom Product';
     } else if (item.product && typeof item.product === 'object') {
       if (typeof item.product.category === 'object' && item.product.category?.name) {
         categoryName = item.product.category.name;
@@ -56,6 +61,8 @@ function calculateSaleProfit(sale) {
     return {
       productName: item.productName || item.product?.name || 'Unknown Product',
       categoryName: categoryName || 'Uncategorized',
+      isCustom,
+      hasCostPrice,
       qty,
       sellingPrice: roundMoney(sellingPrice),
       costPrice: roundMoney(costPrice),
@@ -68,6 +75,7 @@ function calculateSaleProfit(sale) {
   const saleRevenue = roundMoney(lineRevenuesSum - orderDiscount);
   const saleCost = roundMoney(totalCostSum);
   const saleProfit = roundMoney(lineProfitsSum - orderDiscount);
+  const hasUnpricedCustomItems = items.some((i) => i.isCustom && !i.hasCostPrice);
 
   const paid = roundMoney(Number(sale.paid ?? 0));
   const total = roundMoney(Number(sale.total ?? saleRevenue));
@@ -95,6 +103,7 @@ function calculateSaleProfit(sale) {
     saleRevenue,
     saleCost,
     saleProfit,
+    hasUnpricedCustomItems,
     total,
     paid,
     debt,
