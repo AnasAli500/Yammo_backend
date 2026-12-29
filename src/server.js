@@ -24,6 +24,7 @@ app.use(
 
 // CORS Configuration
 const defaultOrigins = [
+  'https://yammo-frontend.vercel.app',
   'https://ecomerce-frorntend.vercel.app',
   'https://ecomerce-frontend.vercel.app',
   'http://localhost:5173',
@@ -51,6 +52,7 @@ const corsOptions = {
     // Allow exact matches or Vercel preview URLs
     const isAllowed =
       allowedOrigins.includes(cleanOrigin) ||
+      /^https:\/\/yammo-[a-zA-Z0-9_-]+\.vercel\.app$/.test(cleanOrigin) ||
       /^https:\/\/ecomerce-[a-zA-Z0-9_-]+\.vercel\.app$/.test(cleanOrigin);
 
     if (isAllowed || process.env.NODE_ENV !== 'production') {
