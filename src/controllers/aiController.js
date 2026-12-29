@@ -148,8 +148,8 @@ const getSuggestions = asyncHandler(async (_req, res) => {
       id: 'how-to-use',
       labelEn: "How to Use This System",
       labelSo: "Sida Nidaamka loo Isticmaalo",
-      promptEn: "Explain how to use the JILE Electronics system modules step by step.",
-      promptSo: "Sidee loo isticmaalaa nidaamka JILE Electronics talaabo talaabo?",
+      promptEn: "Explain how to use the YAMMO_BEUTY system modules step by step.",
+      promptSo: "Sidee loo isticmaalaa nidaamka YAMMO_BEUTY talaabo talaabo?",
       category: 'guide',
     },
   ];

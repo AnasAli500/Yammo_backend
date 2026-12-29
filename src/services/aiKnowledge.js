@@ -1,18 +1,18 @@
 /**
- * Comprehensive Knowledge Base for JILE Electronics Management System
+ * Comprehensive Knowledge Base for YAMMO_BEUTY Management System
  * Covers all 17 system modules, step-by-step procedures, business logic, workflows,
  * electronics domain knowledge, general knowledge, and error solutions in English and Somali.
  */
 
 const SYSTEM_KNOWLEDGE = {
   general: {
-    systemName: 'JILE Electronics Management System',
+    systemName: 'YAMMO_BEUTY Management System',
     currency: 'USD ($)',
     roles: {
       admin: 'Full system administrator: Can manage users, view profit reports, modify system settings, and perform all operational actions.',
       staff: 'Operational staff: Can record sales, view inventory, manage customers, record expenses, view standard reports, but cannot access user management, system settings, or sensitive profit breakdown.',
     },
-    somaliOverview: 'JILE Electronics Management System waa nidaam dhamaystiran oo loogu talagalay maamulka dukaanka qalabka elektaroonigga ah, kaydka (inventory), iibka (sales & POS), daymaha macaamiisha, soo iibsiga qalabka, kharashaadka, iyo warbixinada maaliyadeed.',
+    somaliOverview: 'YAMMO_BEUTY Management System waa nidaam dhamaystiran oo loogu talagalay maamulka dukaanka qalabka elektaroonigga ah, kaydka (inventory), iibka (sales & POS), daymaha macaamiisha, soo iibsiga qalabka, kharashaadka, iyo warbixinada maaliyadeed.',
   },
 
   modules: {
@@ -368,13 +368,13 @@ const SYSTEM_KNOWLEDGE = {
       howTo: {
         en: [
           'Step 1: Go to "Settings" in the sidebar (Admin only).',
-          'Step 2: Update Store Name (e.g. JILE Electronics), Phone Number, Email, and Physical Address.',
+          'Step 2: Update Store Name (e.g. YAMMO_BEUTY), Phone Number, Email, and Physical Address.',
           'Step 3: Configure invoice prefix (e.g. "INV-") and currency symbol ("$").',
           'Step 4: Upload your store logo for receipts and click "Save Settings".',
         ],
         so: [
           'Talaabada 1aad: Tag qaybta "Settings" ee dhinaca bidix (Admin kaliya).',
-          'Talaabada 2aad: Wax ka beddel Magaca Dukaanka (JILE Electronics), Taleefanka, Email-ka, iyo Cinwaanka.',
+          'Talaabada 2aad: Wax ka beddel Magaca Dukaanka (YAMMO_BEUTY), Taleefanka, Email-ka, iyo Cinwaanka.',
           'Talaabada 3aad: Habee qaabka rasiidhadu u bilowdaan (sida "INV-") iyo calaamadda lacagta ("$").',
           'Talaabada 4aad: Soo geli astaanta dukaanka (Logo) kadibna guji "Save Settings".',
         ],
@@ -384,8 +384,8 @@ const SYSTEM_KNOWLEDGE = {
 
   faq: [
     {
-      qEn: 'How is profit calculated in JILE Electronics?',
-      qSo: 'Sidee loo xisaabiyaa faa\'iidada nidaamka JILE Electronics?',
+      qEn: 'How is profit calculated in YAMMO_BEUTY?',
+      qSo: 'Sidee loo xisaabiyaa faa\'iidada nidaamka YAMMO_BEUTY?',
       aEn: 'Gross Profit is calculated per item as (Selling Price - Cost Price) * Quantity - Line Discount, summed across all items and deducting the Order Discount. Net Profit is Gross Profit minus all recorded operating expenses for the period.',
       aSo: 'Faa\'iidada Guud (Gross Profit) waxaa loo xisaabiyaa: (Qiimaha Iibka - Qiimaha Qalabku ku soo galay) * Tirada - Dhimista xabbadda, waxaana laga jaraa dhimista guud ee rasiidka. Faa\'iidada Dhabta ah (Net Profit) waxaa laga helaa marka Faa\'iidada Guud laga jaro dhammaan kharashaadka dukaanka (Expenses).',
     },
@@ -463,8 +463,8 @@ const SYSTEM_KNOWLEDGE = {
     },
     {
       keywords: ['who are you', 'what are you', 'kumaad tahay', 'maxaad tahay', 'about you', 'maxaad qaban kartaa', 'what can you do'],
-      en: "🤖 **About JILE Electronics AI Assistant:**\nI am the intelligent, general-purpose AI assistant for JILE Electronics Management System. I have complete knowledge of your electronics inventory, sales POS, customer debts, suppliers, purchases, expenses, and profit reports.\n\nI can:\n- Answer any questions about the store's products, stock levels, and pricing from MongoDB.\n- Provide real-time sales, profit (Admin only), debt, and expense reports.\n- Guide you step by step through every module in English and Somali.\n- Prepare business transactions (expenses, stock adjustments, payments, purchases) with your confirmation.\n- Answer general electronics, science, technology, and knowledge questions.",
-      so: "🤖 **Nagu Saabsan — Kaaliyaha Garaadka ee JILE Electronics:**\nWaxaan ahay kaaliyaha garaadka macmalka ah (AI Assistant) ee loogu talagalay nidaamka JILE Electronics. Waxaan xog buuxda u leeyahay dhammaan maamulka dukaanka, alaabta, iibka, daymaha, kharashaadka, iyo warbixinada.\n\nWaxyaabaha aan kuu qaban karo:\n- Ka jawaabista su'aal kasta oo ku saabsan alaabta, qiimaha, iyo kaydka dukaanka.\n- Soo bandhigida warbixinada iibka, faa'iidada (Admin), daymaha, iyo kharashka.\n- Kugu hagida tallaabo-tallaabo dhammaan qaybaha nidaamka (Af-Soomaali & Ingiriis).\n- Diyaarinta hawlaha ganacsiga (kharash, hagaajin kayd, lacag-bixin) iyadoo lagugu celinayo ogolaansho.\n- Ka jawaabista su'aalaha guud ee sayniska, teknoolojiyada, iyo qalabka elektaroonigga ah.",
+      en: "🤖 **About YAMMO_BEUTY AI Assistant:**\nI am the intelligent, general-purpose AI assistant for YAMMO_BEUTY Management System. I have complete knowledge of your electronics inventory, sales POS, customer debts, suppliers, purchases, expenses, and profit reports.\n\nI can:\n- Answer any questions about the store's products, stock levels, and pricing from MongoDB.\n- Provide real-time sales, profit (Admin only), debt, and expense reports.\n- Guide you step by step through every module in English and Somali.\n- Prepare business transactions (expenses, stock adjustments, payments, purchases) with your confirmation.\n- Answer general electronics, science, technology, and knowledge questions.",
+      so: "🤖 **Nagu Saabsan — Kaaliyaha Garaadka ee YAMMO_BEUTY:**\nWaxaan ahay kaaliyaha garaadka macmalka ah (AI Assistant) ee loogu talagalay nidaamka YAMMO_BEUTY. Waxaan xog buuxda u leeyahay dhammaan maamulka dukaanka, alaabta, iibka, daymaha, kharashaadka, iyo warbixinada.\n\nWaxyaabaha aan kuu qaban karo:\n- Ka jawaabista su'aal kasta oo ku saabsan alaabta, qiimaha, iyo kaydka dukaanka.\n- Soo bandhigida warbixinada iibka, faa'iidada (Admin), daymaha, iyo kharashka.\n- Kugu hagida tallaabo-tallaabo dhammaan qaybaha nidaamka (Af-Soomaali & Ingiriis).\n- Diyaarinta hawlaha ganacsiga (kharash, hagaajin kayd, lacag-bixin) iyadoo lagugu celinayo ogolaansho.\n- Ka jawaabista su'aalaha guud ee sayniska, teknoolojiyada, iyo qalabka elektaroonigga ah.",
     },
   ],
 };

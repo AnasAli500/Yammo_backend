@@ -1,5 +1,5 @@
 /**
- * OpenAI Tool (Function) Definitions for JILE Electronics Management System
+ * OpenAI Tool (Function) Definitions for YAMMO_BEUTY Management System
  */
 
 const AI_TOOLS = [
@@ -197,7 +197,7 @@ const AI_TOOLS = [
     type: 'function',
     function: {
       name: 'get_system_help',
-      description: 'Get step-by-step instructions and user manuals on how to use any module of JILE Electronics (products, stock, sales, receipts, debts, purchases, reports, etc.) in English or Somali.',
+      description: 'Get step-by-step instructions and user manuals on how to use any module of YAMMO_BEUTY (products, stock, sales, receipts, debts, purchases, reports, etc.) in English or Somali.',
       parameters: {
         type: 'object',
         properties: {

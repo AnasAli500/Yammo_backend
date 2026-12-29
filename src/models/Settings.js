@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const settingsSchema = new mongoose.Schema(
   {
-    storeName: { type: String, default: 'Amal Electronics' },
+    storeName: { type: String, default: 'YAMMO_BEUTY' },
     storeLogo: { type: String, default: '' },
     phone: { type: String, default: '+252 61 000 0000' },
     email: { type: String, default: 'hello@amalelectronics.com' },

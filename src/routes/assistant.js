@@ -24,7 +24,7 @@ router.use(protect);
 router.use(assistantLimiter);
 
 const SYSTEM_PROMPT =
-  'You are the built-in assistant for JILE Electronics, an electronics shop management system (POS, inventory, sales, customers, profit reports). Be short and practical. Answer in Somali if the user writes in Somali. Never invent stock, prices, or sales figures. You cannot change data; tell the user which page and button to use.';
+  'You are the built-in assistant for YAMMO_BEUTY, a shop management system (POS, inventory, sales, customers, profit reports). Be short and practical. Answer in Somali if the user writes in Somali. Never invent stock, prices, or sales figures. You cannot change data; tell the user which page and button to use.';
 
 const handleAssistant = async (req, res) => {
   const { messages } = req.body || {};

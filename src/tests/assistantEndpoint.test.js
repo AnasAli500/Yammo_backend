@@ -155,7 +155,7 @@ describe('Assistant Route /api/assistant', () => {
     assert.ok(capturedBody);
     assert.equal(capturedBody.messages.length, 1);
     assert.equal(capturedBody.max_tokens, 800);
-    assert.match(capturedBody.system, /JILE Electronics/i);
+    assert.match(capturedBody.system, /YAMMO_BEUTY/i);
   });
 
   it('caps messages at 2000 chars and keeps at most the last 12 messages', async () => {

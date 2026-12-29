@@ -1297,7 +1297,7 @@ async function getSystemSettingsData() {
   let settings = await Settings.findOne();
   if (!settings) {
     settings = {
-      storeName: 'JILE Electronics',
+      storeName: 'YAMMO_BEUTY',
       email: 'info@jileelectronics.com',
       phone: '+252 61 000 0000',
       address: 'Mogadishu, Somalia',
@@ -1306,7 +1306,7 @@ async function getSystemSettingsData() {
     };
   }
   return {
-    storeName: settings.storeName || 'JILE Electronics',
+    storeName: settings.storeName || 'YAMMO_BEUTY',
     phone: settings.phone || '',
     email: settings.email || '',
     address: settings.address || '',

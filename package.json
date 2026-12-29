@@ -1,5 +1,5 @@
 {
-  "name": "amal-electronics-api",
+  "name": "yammo-beuty-api",
   "version": "1.0.0",
   "description": "E-commerce management system API",
   "main": "src/server.js",

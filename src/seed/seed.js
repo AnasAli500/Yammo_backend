@@ -53,7 +53,7 @@ async function seed() {
   ]);
 
   const admin = await User.create({
-    name: 'JILE Admin',
+    name: 'YAMMO_BEUTY Admin',
     email: 'admin@jileelectronics.com',
     password: 'Admin123!',
     role: 'admin',
@@ -70,7 +70,7 @@ async function seed() {
   });
 
   await Settings.create({
-    storeName: 'JILE Electronics',
+    storeName: 'YAMMO_BEUTY',
     phone: '+252 61 000 0000',
     email: 'info@jileelectronics.com',
     address: 'Maka Al Mukarama Road, Mogadishu',

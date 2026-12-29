@@ -43,7 +43,7 @@ function getModelName() {
 // System prompt builder
 // ----------------------------------------------------------------
 function buildSystemPrompt(user) {
-  return `You are the intelligent, professional AI Assistant for "JILE Electronics Management System" (a retail and wholesale electronics management platform).
+  return `You are the intelligent, professional AI Assistant for "YAMMO_BEUTY Management System" (a retail and wholesale store management platform).
 
 Current User Context:
 - Name: ${user.name}
@@ -414,7 +414,7 @@ function matchSystemHowTo(query, isSomali) {
   // Overall system overview guide
   return {
     reply: isSomali
-      ? `🔮 **Nidaamka JILE Electronics wuxuu ka kooban yahay qaybahan:**\n\n` +
+      ? `🔮 **Nidaamka YAMMO_BEUTY wuxuu ka kooban yahay qaybahan:**\n\n` +
         `1. **Dashboard** — Xogta maanta & jaantusyada koboca\n` +
         `2. **Products** — Maamulka alaabta, qiimaha, iyo SKU\n` +
         `3. **Categories** — Qaybaha alaabta\n` +
@@ -433,7 +433,7 @@ function matchSystemHowTo(query, isSomali) {
         `16. **Users** — Maamulka shaqaalaha (Admin kaliya)\n` +
         `17. **Settings** — Magaca dukaanka, taleefanka, astaanta\n\n` +
         `*Fadlan i weydii tallaabooyinka qaybta aad doonayso inaad barato!*`
-      : `🔮 **JILE Electronics System Modules:**\n\n` +
+      : `🔮 **YAMMO_BEUTY System Modules:**\n\n` +
         `1. **Dashboard** — Live business KPI overview & sales trends\n` +
         `2. **Products** — Product catalog, pricing, SKUs, min stock\n` +
         `3. **Categories** — Group products by type\n` +
@@ -687,7 +687,7 @@ async function fallbackLocalEngine(userMessage, conversationHistory = [], user) 
   if (/^(hi|hello|hey|asc|salaam|assalamu|subax|galab|good morning|good afternoon|good evening|who are you|kumaad|maxaad qaban)/i.test(q) && q.length < 40) {
     return {
       reply: isSomali
-        ? `👋 **Asc! Ku soo dhowow Kaaliyaha Garaadka ee JILE Electronics!**\n\n` +
+        ? `👋 **Asc! Ku soo dhowow Kaaliyaha Garaadka ee YAMMO_BEUTY!**\n\n` +
           `Waxaan ahay kaaliyaha dukaankaaga ee ku xiran xogta tooska ah ee MongoDB. Waxaan diyaar u ahay inaan kaaga jawaabo su'aal kasta oo ku saabsan:\n` +
           `• 🛒 **Iibka & Rasiidhada** (tusaale, "Immisa ayaan iibiyay maanta?")\n` +
           `• 📦 **Alaabta & Kaydka** (tusaale, "Do we have iPhone?" ama "Alaabta dhamatay")\n` +
@@ -696,7 +696,7 @@ async function fallbackLocalEngine(userMessage, conversationHistory = [], user) 
           `• ⚙️ **Sida loo isticmaalo nidaamka** (tusaale, "Sidee iib cusub loo sameeyaa?")\n` +
           `• ⚡ **Aqoonta guud & Qalabka elektaroonigga** (tusaale, "Waa maxay Ohm's law?")\n\n` +
           `Sideen kuu caawin karaa maanta?`
-        : `👋 **Hello! Welcome to JILE Electronics AI Assistant!**\n\n` +
+        : `👋 **Hello! Welcome to YAMMO_BEUTY AI Assistant!**\n\n` +
           `I am your intelligent shop management assistant connected directly to live MongoDB data. I can help you with:\n` +
           `• 🛒 **Sales & Receipts** (e.g., "How much did I sell today?")\n` +
           `• 📦 **Inventory & Products** (e.g., "Do we have iPhone 15?" or "Low stock items")\n` +
@@ -1038,7 +1038,7 @@ async function processChatMessage({ messages = [], user, ip = '' }) {
   const cleanedHistory = messages
     .filter((m) => {
       if (!m || typeof m.content !== 'string' || !m.content.trim()) return false;
-      if (m.role === 'assistant' && (m.content.includes('Welcome to JILE Electronics AI Assistant!') || m.content.includes('Ku soo dhowow Kaaliyaha Garaadka'))) {
+      if (m.role === 'assistant' && (m.content.includes('Welcome to YAMMO_BEUTY AI Assistant!') || m.content.includes('Ku soo dhowow Kaaliyaha Garaadka'))) {
         return false;
       }
       if (m.role === 'assistant' && m.content.startsWith('⚠️ **Error:**')) {
@@ -1055,7 +1055,7 @@ async function processChatMessage({ messages = [], user, ip = '' }) {
       message: result.reply,
       actionProposal: result.actionProposal,
       provider: 'local-intelligent-engine',
-      model: 'JILE-Autonomous-Engine',
+      model: 'YAMMO_BEUTY-Autonomous-Engine',
     };
   }
 
@@ -1147,7 +1147,7 @@ async function processChatMessage({ messages = [], user, ip = '' }) {
       message: result.reply,
       actionProposal: result.actionProposal,
       provider: 'local-intelligent-engine',
-      model: 'JILE-Autonomous-Engine',
+      model: 'YAMMO_BEUTY-Autonomous-Engine',
     };
   }
 }

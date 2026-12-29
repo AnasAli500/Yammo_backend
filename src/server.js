@@ -79,7 +79,7 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.get('/', (_req, res) => {
   res.status(200).json({
     status: 'ok',
-    service: 'amal-electronics-api',
+    service: 'yammo-beuty-api',
     health: '/health',
     apiHealth: '/api/health',
   });
@@ -89,7 +89,7 @@ app.get('/health', (_req, res) => {
   res.status(200).json({
     status: 'ok',
     success: true,
-    service: 'amal-electronics-api',
+    service: 'yammo-beuty-api',
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
   });

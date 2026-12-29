@@ -230,7 +230,7 @@ describe('AI Assistant Knowledge & Business Rules', () => {
     const user = { _id: 'user-1', name: 'Test', role: 'staff' };
 
     const hiEn = await fallbackLocalEngine('Hello', [], user);
-    assert.match(hiEn.reply, /Welcome to JILE Electronics/i);
+    assert.match(hiEn.reply, /Welcome to YAMMO_BEUTY/i);
     assert.ok(!hiEn.reply.includes('Sales Revenue: $'));
 
     const ascSo = await fallbackLocalEngine('Asc', [], user);
@@ -283,7 +283,7 @@ describe('AI Assistant Knowledge & Business Rules', () => {
 
     const result = await processChatMessage({
       messages: [
-        { role: 'assistant', content: 'Welcome to JILE Electronics AI Assistant!' },
+        { role: 'assistant', content: 'Welcome to YAMMO_BEUTY AI Assistant!' },
         { role: 'user', content: 'What is Ohm\'s law?' },
       ],
       user,
